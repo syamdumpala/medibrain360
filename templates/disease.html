@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Disease Prediction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  font-family:Poppins,sans-serif;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.main{
+  width:440px;
+  padding:25px;
+  background:rgba(255,255,255,0.08);
+  border-radius:20px;
+  backdrop-filter:blur(12px);
+}
+
+h1{text-align:center}
+
+.section-title{
+  margin-top:15px;
+  font-size:14px;
+  color:#9ef2ff;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+}
+
+.symptoms{
+  max-height:200px;
+  overflow-y:auto;
+  text-align:left;
+  margin:10px 0;
+}
+
+label{
+  display:block;
+  margin:6px 0;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#00f2ff;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.card{
+  margin-top:15px;
+  padding:15px;
+  background:rgba(0,0,0,0.4);
+  border-radius:15px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="main">
+  <h1>🧠 AI Disease Prediction</h1>
+
+  <!-- USER DETAILS -->
+  <div class="section-title">👤 User Details (Optional)</div>
+  <input id="username" placeholder="Full Name">
+  <input id="age" type="number" placeholder="Age">
+  <input id="bmi" type="number" step="0.1" placeholder="BMI">
+  <input id="insulin" type="number" placeholder="Insulin Level">
+
+  <!-- SYMPTOMS -->
+  <div class="section-title">🩺 Select Symptoms</div>
+
+  <div class="symptoms">
+    <label><input type="checkbox" value="itching"> Itching</label>
+    <label><input type="checkbox" value="fever"> Fever</label>
+    <label><input type="checkbox" value="fatigue"> Fatigue</label>
+    <label><input type="checkbox" value="vomiting"> Vomiting</label>
+    <label><input type="checkbox" value="headache"> Headache</label>
+    <label><input type="checkbox" value="nausea"> Nausea</label>
+    <label><input type="checkbox" value="joint_pain"> Joint Pain</label>
+    <label><input type="checkbox" value="cough"> Cough</label>
+  </div>
+
+  <button onclick="predict()">Predict Disease</button>
+
+  <!-- RESULT -->
+  <div class="card">
+    <h3 id="disease"></h3>
+    <p id="risk"></p>
+    <p id="decision"></p>
+    <p id="userdata"></p>
+  </div>
+</div>
+
+<script>
+function predict(){
+  const symptoms = [];
+  document.querySelectorAll("input[type=checkbox]:checked")
+    .forEach(cb => symptoms.push(cb.value));
+
+  const usernameInput = document.getElementById("username").value;
+  const ageInput = document.getElementById("age").value;
+  const bmiInput = document.getElementById("bmi").value;
+  const insulinInput = document.getElementById("insulin").value;
+
+  const username =
+    usernameInput.trim() !== "" ? usernameInput.trim() : "Anonymous";
+
+  fetch("/predict",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ symptoms })
+  })
+  .then(res => res.json())
+  .then(data => {
+    disease.innerText = "Disease: " + data.disease;
+    risk.innerText = "Confidence: " + data.confidence + "%";
+    decision.innerText = data.decision;
+
+    userdata.innerText =
+      "User: " + username +
+      " | Age: " + (ageInput || "N/A") +
+      " | BMI: " + (bmiInput || "N/A") +
+      " | Insulin: " + (insulinInput || "N/A");
+  })
+  .catch(err => {
+    disease.innerText = "Error";
+    decision.innerText = "Prediction failed";
+    console.error(err);
+  });
+}
+</script>
+
+
+</body>
+</html>

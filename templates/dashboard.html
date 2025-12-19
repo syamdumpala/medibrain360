@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Medical Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --bg1:#0f2027;
+  --bg2:#203a43;
+  --bg3:#2c5364;
+  --accent:#38bdf8;
+}
+
+*{box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+
+body{
+  margin:0;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+  background-size:400% 400%;
+  animation:bgMove 12s ease infinite;
+  color:#fff;
+  min-height:100vh;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* HEADER */
+header{
+  display:flex;
+  align-items:center;
+  padding:20px 25px;
+  font-size:28px;
+  font-weight:800;
+}
+
+header span{color:var(--accent)}
+
+/* MENU ICON */
+#menu-btn{
+  width:36px;
+  margin-right:20px;
+  cursor:pointer;
+}
+
+#menu-btn div{
+  height:4px;
+  background:#fff;
+  margin:6px 0;
+  border-radius:10px;
+  transition:.4s;
+}
+
+#menu-btn.active div:nth-child(1){
+  transform:rotate(45deg) translate(7px,7px);
+}
+#menu-btn.active div:nth-child(2){
+  opacity:0;
+}
+#menu-btn.active div:nth-child(3){
+  transform:rotate(-45deg) translate(7px,-7px);
+}
+
+/* SIDE MENU */
+.menu{
+  position:fixed;
+  top:0;
+  left:-260px;
+  width:260px;
+  height:100%;
+  background:#020617;
+  padding:20px;
+  transition:.4s;
+  z-index:1000;
+}
+
+.menu.active{left:0}
+
+.back-dashboard{
+  padding:14px;
+  margin-bottom:25px;
+  color:var(--accent);
+  cursor:pointer;
+  border-radius:12px;
+  border:1px solid #1e293b;
+}
+
+.back-dashboard:hover{background:#1e293b}
+
+.menu h3{color:var(--accent)}
+
+.menu button{
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border:none;
+  border-radius:10px;
+  background:#1e293b;
+  color:#fff;
+  cursor:pointer;
+}
+
+.menu button:hover{
+  background:var(--accent);
+  color:#000;
+}
+
+/* DASHBOARD GRID (FIXED) */
+.dashboard{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap:30px;
+  padding:40px;
+  width:100%;
+}
+
+.card{
+  background:linear-gradient(145deg,#020617,#1e293b);
+  border-radius:20px;
+  padding:35px 25px;
+  text-align:center;
+  cursor:pointer;
+  transition:.4s;
+  box-shadow:0 15px 40px rgba(0,0,0,.6);
+}
+
+.card:hover{transform:scale(1.07)}
+
+.card span{
+  font-size:44px;
+  display:block;
+  margin-bottom:15px;
+}
+
+/* CHAT BOT */
+.bot-btn{
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  width:65px;
+  height:65px;
+  background:var(--accent);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  cursor:pointer;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(56,189,248,.7)}
+  70%{box-shadow:0 0 0 20px rgba(56,189,248,0)}
+  100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}
+}
+
+.chat{
+  position:fixed;
+  bottom:100px;
+  right:25px;
+  width:320px;
+  background:#020617;
+  border-radius:15px;
+  display:none;
+  flex-direction:column;
+}
+
+.chat header{
+  background:#1e293b;
+  padding:12px;
+}
+
+.chat .messages{
+  padding:10px;
+  height:230px;
+  overflow-y:auto;
+}
+
+.chat input{
+  border:none;
+  padding:12px;
+  outline:none;
+}
+
+.user{color:#38bdf8}
+.bot{color:#a7f3d0}
+</style>
+</head>
+
+<body>
+
+<div class="menu" id="menu">
+  <div class="back-dashboard" onclick="toggleMenu()">⬅ Dashboard</div>
+  <h3>Menu</h3>
+  <button>Admin</button>
+  <button>Support</button>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<header>
+  <div id="menu-btn" onclick="toggleMenu()">
+    <div></div><div></div><div></div>
+  </div>
+  🏥 <span>Smart Medical</span> Dashboard
+</header>
+
+<!-- DASHBOARD CARDS -->
+<div class="dashboard">
+
+  <div class="card" onclick="go('blood')"><span>🩸</span><h3>Blood Donation</h3></div>
+  <div class="card" onclick="go('disease')"><span>🧠</span><h3>AI Disease Prediction</h3></div>
+  <div class="card" onclick="go('bed-availability')"><span>🛏️</span><h3>Bed Availability</h3></div>
+  <div class="card" onclick="go('emergency')"><span>🚑</span><h3>Emergency</h3></div>
+  <div class="card" onclick="go('medical-store')"><span>💊</span><h3>Medical Store</h3></div>
+  <div class="card" onclick="go('appointments')"><span>👨‍⚕️</span><h3>Appointments</h3></div>
+
+  <!-- NEW MODULES -->
+  <div class="card" onclick="go('staff-hiring')"><span>🧑‍⚕️</span><h3>Staff Hiring</h3></div>
+  <div class="card" onclick="go('insurance')"><span>📄</span><h3>Insurance Claims</h3></div>
+  <div class="card" onclick="go('diagnostics')"><span>🧪</span><h3>Diagnostics</h3></div>
+  <div class="card" onclick="go('medical-tourism')"><span>🌍</span><h3>Medical Tourism</h3></div>
+  <div class="card" onclick="go('education-research')"><span>🎓</span><h3>Education & Research</h3></div>
+
+</div>
+
+<div class="bot-btn" onclick="toggleChat()">🤖</div>
+
+<div class="chat" id="chat">
+  <header>AI Health Assistant</header>
+  <div class="messages" id="msgs">
+    <div class="bot">Hello! I am your AI Health Assistant.</div>
+  </div>
+  <input placeholder="Ask health questions..." onkeydown="send(event)">
+</div>
+
+<script>
+function go(route){ window.location.href="/" + route; }
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("active");
+  document.getElementById("menu-btn").classList.toggle("active");
+}
+function logout(){ window.location.href="/logout"; }
+function toggleChat(){
+  const c=document.getElementById("chat");
+  c.style.display=c.style.display==="flex"?"none":"flex";
+}
+function send(e){
+  if(e.key==="Enter"){
+    const msg=e.target.value;
+    if(!msg) return;
+    const box=document.getElementById("msgs");
+    box.innerHTML+=`<div class="user">You: ${msg}</div>`;
+    box.innerHTML+=`<div class="bot">AI: Please consult a doctor.</div>`;
+    box.scrollTop=box.scrollHeight;
+    e.target.value="";
+  }
+}
+</script>
+
+</body>
+</html>

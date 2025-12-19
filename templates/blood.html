@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LifeDrop | Andhra Pradesh Blood Donation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --accent1:#0ea5a4;
+  --accent2:#4f46e5;
+  --bg1:#e0fdfa;
+  --bg2:#eef2ff;
+  --bg3:#fff1f2;
+  --card:#ffffff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+  background-size:400% 400%;
+  animation:bgFlow 15s ease infinite;
+  color:#1f2937;
+}
+
+@keyframes bgFlow{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+header{
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  color:white;
+  padding:22px;
+  text-align:center;
+  font-size:24px;
+  font-weight:800;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+.tabs{
+  display:flex;
+  max-width:1150px;
+  margin:20px auto 0;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+.tabs button{
+  flex:1;
+  padding:14px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  color:white;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  transition:.3s;
+}
+
+.tabs button.active{opacity:1}
+.tabs button:not(.active){opacity:.6}
+.tabs button:hover{transform:translateY(-2px)}
+
+.main-layout{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:25px;
+  max-width:1150px;
+  margin:30px auto;
+  padding:0 15px 50px;
+}
+
+@media(max-width:900px){
+  .main-layout{grid-template-columns:1fr}
+}
+
+form.card{
+  background:var(--card);
+  padding:24px;
+  border-radius:16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.12);
+  display:none;
+}
+
+form.card.active{display:block}
+
+form.card h2{
+  text-align:center;
+  color:var(--accent2);
+}
+
+label{
+  margin-top:12px;
+  display:block;
+  font-weight:600;
+  font-size:13px;
+}
+
+input,select{
+  width:100%;
+  padding:11px;
+  margin-top:6px;
+  border-radius:8px;
+  border:1px solid #d1d5db;
+}
+
+.btn-row{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.btn{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+}
+
+.btn-primary{
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  color:white;
+}
+
+.btn-secondary{background:#fde68a}
+.btn-muted{background:#9ca3af;color:white}
+
+.hospital-info{
+  margin-top:20px;
+}
+
+iframe{
+  width:100%;
+  height:260px;
+  border-radius:12px;
+  border:none;
+}
+
+.sidebar{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  position:sticky;
+  top:100px;
+}
+
+.quote-box{
+  background:white;
+  padding:18px;
+  border-left:6px solid var(--accent1);
+  border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+
+.contact-section{
+  margin:40px auto;
+  max-width:1150px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent1));
+  color:white;
+  padding:30px;
+  border-radius:18px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>🩸 LIFE DROP — Andhra Pradesh Blood Donation Network</header>
+
+<div class="tabs">
+  <button id="tab-donate" class="active" onclick="openForm('donate')">Donate Blood</button>
+  <button id="tab-request" onclick="openForm('request')">Request Blood</button>
+</div>
+
+<div class="main-layout">
+<div class="forms-column">
+
+<form id="donate" class="card active">
+<h2>🩸 Donor Registration</h2>
+
+<label>Full Name</label>
+<input type="text" required>
+
+<label>Age</label>
+<input type="number" min="16" required>
+
+<label>Blood Group</label>
+<select required>
+<option value="">--Select--</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+
+<label>Contact Number</label>
+<input type="text" required>
+
+<label>Select District</label>
+<select id="ddistrict" onchange="updateHospitals('dhospital',this.value)" required>
+<option value="">--Select District--</option>
+<option>Visakhapatnam</option>
+<option>Kakinada</option>
+<option>Guntur</option>
+<option>Krishna</option>
+<option>Chittoor</option>
+<option>Srikakulam</option>
+<option>Vizianagaram</option>
+<option>West Godavari</option>
+</select>
+
+<label>Select Hospital</label>
+<select id="dhospital" onchange="showHospitalInfo('d')" required>
+<option value="">--Select Hospital--</option>
+</select>
+
+<div id="dinfo" class="hospital-info"></div>
+
+<div class="btn-row">
+<button class="btn btn-primary">Submit</button>
+<button class="btn btn-secondary" type="reset">Reset</button>
+<button class="btn btn-muted" type="button" onclick="openForm('request')">Switch</button>
+</div>
+</form>
+
+<form id="request" class="card">
+<h2>🏥 Blood Request</h2>
+
+<label>Patient Name</label>
+<input type="text" required>
+
+<label>Blood Group</label>
+<select required>
+<option value="">--Select--</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+
+<label>Select District</label>
+<select id="rdistrict" onchange="updateHospitals('rhospital',this.value)" required>
+<option value="">--Select District--</option>
+<option>Visakhapatnam</option>
+<option>Kakinada</option>
+<option>Guntur</option>
+<option>Krishna</option>
+<option>Chittoor</option>
+<option>Srikakulam</option>
+<option>Vizianagaram</option>
+<option>West Godavari</option>
+</select>
+
+<label>Select Hospital</label>
+<select id="rhospital" onchange="showHospitalInfo('r')" required>
+<option value="">--Select Hospital--</option>
+</select>
+
+<div id="rinfo" class="hospital-info"></div>
+
+<div class="btn-row">
+<button class="btn btn-primary">Request</button>
+<button class="btn btn-secondary" type="reset">Reset</button>
+<button class="btn btn-muted" type="button" onclick="openForm('donate')">Switch</button>
+</div>
+</form>
+
+</div>
+
+<aside class="sidebar">
+<div class="quote-box">Donate blood, save lives ❤️</div>
+<div class="quote-box">One unit can save three lives 🩸</div>
+<div class="quote-box">Be a hero today 🌍</div>
+</aside>
+</div>
+
+<div class="contact-section">
+<h3>📞 24/7 Helpline: +91 8000-123-456</h3>
+<h4>Email: support@lifedrop.org</h4>
+</div>
+
+<script>
+const hospitals={
+  "Visakhapatnam":{
+    "KGH":"https://maps.google.com/maps?q=King+George+Hospital+Visakhapatnam&output=embed"
+  },
+  "Kakinada":{
+    "Apollo Hospital":"https://maps.google.com/maps?q=Apollo+Hospital+Kakinada&output=embed"
+  },
+  "Guntur":{
+    "AIIMS Mangalagiri":"https://maps.google.com/maps?q=AIIMS+Mangalagiri&output=embed"
+  },
+  "Krishna":{
+    "Manipal Vijayawada":"https://maps.google.com/maps?q=Manipal+Hospital+Vijayawada&output=embed"
+  },
+  "Chittoor":{
+    "SVRRGGH Tirupati":"https://maps.google.com/maps?q=SVRRGGH+Tirupati&output=embed"
+  },
+  "Srikakulam":{
+    "RIMS":"https://maps.google.com/maps?q=RIMS+Srikakulam&output=embed"
+  },
+  "Vizianagaram":{
+    "MIMS":"https://maps.google.com/maps?q=MIMS+Vizianagaram&output=embed"
+  },
+  "West Godavari":{
+    "ASRAM Eluru":"https://maps.google.com/maps?q=ASRAM+Hospital+Eluru&output=embed"
+  }
+};
+
+function updateHospitals(id,d){
+  const s=document.getElementById(id);
+  s.innerHTML='<option value="">--Select Hospital--</option>';
+  if(!hospitals[d])return;
+  Object.keys(hospitals[d]).forEach(h=>{
+    const o=document.createElement('option');
+    o.value=h;o.text=h;s.add(o);
+  });
+}
+
+function showHospitalInfo(p){
+  const d=document.getElementById(p+'district').value;
+  const h=document.getElementById(p+'hospital').value;
+  const box=document.getElementById(p+'info');
+  if(!hospitals[d]||!hospitals[d][h]){box.innerHTML='';return;}
+  box.innerHTML=`<iframe src="${hospitals[d][h]}"></iframe>`;
+}
+
+function openForm(f){
+  document.getElementById("donate").classList.toggle("active",f==="donate");
+  document.getElementById("request").classList.toggle("active",f==="request");
+  document.getElementById("tab-donate").classList.toggle("active",f==="donate");
+  document.getElementById("tab-request").classList.toggle("active",f==="request");
+}
+</script>
+
+</body>
+</html>
